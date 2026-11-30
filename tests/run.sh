@@ -194,6 +194,7 @@ node tests/evidence-intel.test.js
 node tests/evidence-intel-impact.test.js
 node tests/evidence-intel-anchor.test.js
 node tests/evidence-intel-session.test.js
+node tests/export-market-evidence.test.mjs
 node tests/evidence-intel-api.test.mjs
 python3 tests/evidence-intel-independent-oracle.test.py
 node scripts/benchmark-evidence-intel.cjs --quick

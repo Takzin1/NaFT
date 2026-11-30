@@ -73,7 +73,7 @@ The core UI handler suites still use DOM stubs for many detailed action regressi
 
 ## Evidence Intelligence suites (2026-11-14, additive)
 
-The 1,165 assertions above are unchanged. Six suites were added and run by `bash tests/run.sh`; the Node total is now **4,424 passed / 0 failed** (1,165 + 571 + 2,461 + 22 + 115 + 90), plus three Python oracle tests.
+The 1,165 assertions above are unchanged. Seven suites were added and run by `bash tests/run.sh`; the Node total is now **4,478 passed / 0 failed** (1,165 + 571 + 2,461 + 22 + 115 + 90 + 54), plus three Python oracle tests. `tests/export-market-evidence.test.mjs` (54) checks the offline evidence bundle for the separate NaFT Market sandbox: determinism, envelope hashes, successor links, equality with `analyzeImpact`, and the null-result boundary.
 
 | Suite | Count | What it establishes |
 |---|---:|---|
