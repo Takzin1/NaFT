@@ -1,46 +1,81 @@
-# NaFT｜ルールが変わっても、証拠を見失わない。
+# NaFT Core — Version-aware MRV Evidence Compiler
 
-農業の温室効果ガス削減を記録・確認する人が、確認ルールや提出資料の変更で迷わないように、**見直すべき案件とその理由**を示す研究用ツールです。
+ルールが変わっても、証拠を見失わない。
+
+農業の温室効果ガス削減を記録・確認する人が、確認ルールや提出資料の変更で迷わないように、見直すべき案件とその理由を示す研究用ツールです。NaFT Core は独立した dMRV の研究基盤として、次のことを担います。
+
+- 環境価値の根拠となる証憑を管理する。
+- 方法論の変更履歴を保持する。
+- 再検証が必要な案件と理由を特定する。
+- 人間の判断を証憑と評価結果に結び付ける。
+- 研究用の検証結果を再現可能な形式で出力する。
+
+NaFT Core は正式な認証、クレジットの発行、取引、決済を行いません。
 
 [![自動テスト](https://github.com/Takzin1/NaFT/actions/workflows/ci.yml/badge.svg)](https://github.com/Takzin1/NaFT/actions/workflows/ci.yml) [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**▶ 審査員向けデモ（ブラウザですぐ試す）**：[100件の変更影響デモ](https://takzin1.github.io/NaFT/naft-app.html#/reviewer-demo) ／ [日本語デモ](https://takzin1.github.io/NaFT/gikuten.html#/reviewer-demo) ／ [研究・データ画面](https://takzin1.github.io/NaFT/naft-app.html#/gx-data)
+審査員向けデモ（ブラウザですぐ試す）：[100件の変更影響デモ](https://takzin1.github.io/NaFT/naft-app.html#/reviewer-demo) ／ [日本語デモ](https://takzin1.github.io/NaFT/gikuten.html#/reviewer-demo) ／ [研究・データ画面](https://takzin1.github.io/NaFT/naft-app.html#/gx-data)
 操作手順：[60秒デモガイド](docs/demo-script.md)
 
 ![Reviewer Demo の操作画面：100件の変更影響実験](docs/assets/demo.gif)
 
-🎬 **デモGIF**：Reviewer Demo の60秒フロー（100 Claim変更影響実験 → 再検証30件／影響なし70件 → 代表Claim MITOU-086 の再検証理由 → 人間判断のstale化）。
+デモGIF：Reviewer Demo の60秒フロー（100 Claim変更影響実験 → 再検証30件／影響なし70件 → 代表Claim MITOU-086 の再検証理由 → 人間判断のstale化）。
+
+## 開発状況
+
+`main` には、評価のコンパイラ、Reviewer Demo、GX Data Atlas、全国の土壌GIS証拠レジストリ（P76）、恒久圃場ID（P77）があります。
+
+この README は、開発ブランチ `claude/confident-knuth-4zv6wi`（[PR #136](https://github.com/Takzin1/NaFT/pull/136)、未マージ）の内容を説明しています。このブランチで加えた次のものは、まだ `main` に入っていません。
+
+| 追加したもの | 内容 | 文書 |
+| --- | --- | --- |
+| Evidence Intelligence 層 | ノード単位の依存グラフ、係数の版管理、差分再計算、根拠付きレポートと API。画面にはつないでいない | [設計](docs/evidence-intelligence-design-ja.md)、[実測](docs/evidence-intelligence-measurements-ja.md) |
+| 来歴アンカー | 価値・数量・移転性を持たないハッシュ記録。送信はしない | [設計](docs/web3-provenance-anchoring-design-ja.md)、[法務論点](docs/web3-token-legal-issues-ja.md) |
+| NaFT Market 向けの書き出し | `scripts/export-market-evidence.mjs`。研究用の合成の証憑バンドルと信頼ピンをファイルに書き出す | [既知の制約](docs/known-limitations.md) |
 
 ## 解決する課題
 
 排出削減の記録を測定・報告・検証する仕事（MRV）では、方法論（確認ルール）や証憑（根拠となる記録）が更新されます。
-そのとき、**どの申請・評価候補（Claim）を再検証すべきか**が分からないと、見落としや不要な全件確認につながります。
+そのとき、どの申請・評価候補（Claim）を再検証すべきかが分からないと、見落としや不要な全件確認につながります。
 NaFTは、変更と根拠のつながりを記録し、再確認する対象と理由を追えるようにします。
 
 ## NaFTがやること
 
-- **証拠の同一性と由来を記録**：ファイルのSHA-256（内容を照合する指紋）、メタデータ、対象活動・期間・ルール版との対応を保持する。ハッシュ一致は発行元の真正性までは証明しません。
-- **確認ルールを版ごとに管理**：Methodology Pack（版付きのルール定義）を固定し、どの版を使った評価かを追跡する。
-- **変更の影響を絞り込む**：方法論・証拠・係数・圃場・活動の５種類の変更を比較し、再検証候補、依存関係、旧版とのつながりを示す。
-- **判断を人に戻す**：証拠不足や未対応条件で自動確定せず、明示的な例外判断と最終確認を要求する。入力やルールの変更後は以前の人間判断を再利用しない。
-- **結果を再現できる形で出力**：入力・ルール・判定理由を結び付けたJSONと依存関係グラフを作り、合成データのデモと公開データの研究画面を提供する。
+- 証拠の同一性と由来を記録：ファイルのSHA-256（内容を照合する指紋）、メタデータ、対象活動・期間・ルール版との対応を保持する。ハッシュ一致は発行元の真正性までは証明しません。
+- 確認ルールを版ごとに管理：Methodology Pack（版付きのルール定義）を固定し、どの版を使った評価かを追跡する。
+- 変更の影響を絞り込む：方法論・証拠・係数・圃場・活動の５種類の変更を比較し、再検証候補、依存関係、旧版とのつながりを示す。
+- 判断を人に戻す：証拠不足や未対応条件で自動確定せず、明示的な例外判断と最終確認を要求する。入力やルールの変更後は以前の人間判断を再利用しない。
+- 結果を再現できる形で出力：入力・ルール・判定理由を結び付けたJSONと依存関係グラフを作り、合成データのデモと公開データの研究画面を提供する。
 
 詳細：[アーキテクチャ](docs/architecture.md) ／ [データモデル](docs/data-model.md) ／ [人間の判断](docs/human-in-the-loop.md)
 
 ## やらないこと・限界
 
-- **正式な削減量の算定・認証・クレジット発行はしません。** 認証済み計算結果の`result`は`null`、研究用出力の`formal_certification`は`false`です。
+- 正式な削減量の算定・認証・クレジット発行はしません。認証済み計算結果の`result`は`null`、研究用出力の`formal_certification`は`false`です。
 - 未登録の制度版・未対応のルール・証拠不足は`UNKNOWN`、`CONFIG_REQUIRED`、`UNSUPPORTED`、`EVIDENCE_REQUIRED`などの状態で止め、成功を装いません。AG-005の`3.1-reference`は旧版の参考実装であり、現行版の完全対応ではありません。AG-004は実行可能な制度ルールとして未実装です。
-- **Web3トークンの発行・移転・売買はしません。** 追加した来歴アンカーは価値・数量・移転性を持たないハッシュ記録で、送信もしません（[設計](docs/web3-provenance-anchoring-design-ja.md)／[法務論点](docs/web3-token-legal-issues-ja.md)）。
+- Web3トークンの発行・移転・売買はしません。開発ブランチで追加した来歴アンカーは価値・数量・移転性を持たないハッシュ記録で、送信もしません（[設計](docs/web3-provenance-anchoring-design-ja.md)／[法務論点](docs/web3-token-legal-issues-ja.md)）。
 - 写真の内容理解、センサー校正、圃場の地理的な真正性判定、外部審査機関の承認、実運用の認証・権限管理・複数利用者間の安全な隔離は未実装です。
-- 100件のデモは**架空のルールと合成データ**です。「30件を再確認、70件は影響なし」はサンプルの構成による結果であり、実務での**70％工数・費用削減実績ではありません**。
+- 100件のデモは架空のルールと合成データです。「30件を再確認、70件は影響なし」はサンプルの構成による結果であり、実務での70％工数・費用削減実績ではありません。
 - 研究用データの原本と派生統計には個別の利用条件があります。ソフトウェアのMITライセンスだけで第三者データの再配布が許可されるわけではありません。
 
 詳細：[既知の制約](docs/known-limitations.md) ／ [方法論の出典・版](docs/methodology-sources.md) ／ [権利・法務](docs/legal-risk-map.md)
 
+## NaFT Market との役割分担
+
+[NaFT Market](https://github.com/Takzin1/Natural-Fungible-Token-Market) は、NaFT Core の出力を根拠に、合成の環境資産の売買と模擬決済を検証する別リポジトリの研究用サンドボックスです。P81 の市場は開発ブランチ `feat/p81-stablecoin-market-transformation`（[NaFT Market PR #3](https://github.com/Takzin1/Natural-Fungible-Token-Market/pull/3)、未マージ）にあります。
+
+| NaFT Core（このリポジトリ） | NaFT Market |
+| --- | --- |
+| 証憑の検証と評価、方法論・係数の版管理 | NaFT Core が書き出した証憑の検査と、合成資産との結び付け |
+| 変更の影響解析（Claim ごとの分類） | 影響を受けた資産だけの取引停止、注文の取消、決済の保留 |
+| 人間の確認の記録 | 取引再開の判断の記録 |
+| 研究用JSONと、市場向けファイルの書き出し | 売買、模擬決済（実際の資金とトークンは使わない）、監査記録 |
+
+NaFT Market は NaFT Core のコードを実行時に読み込まず、NaFT Core が書き出したファイルだけを受け取ります。研究上の推計値は市場の数量や価格に使いません。取引・決済・トークンに関する処理はすべて NaFT Market 側にあり、NaFT Core には入れていません。
+
 ## クイックスタート
 
-Node.js **20以上**、Python 3、Bashが必要です。アプリ本体は静的なHTML/JavaScriptで、ビルドやnpm依存パッケージのインストールは不要です。
+Node.js 20以上、Python 3、Bashが必要です。アプリ本体は静的なHTML/JavaScriptで、ビルドやnpm依存パッケージのインストールは不要です。
 
 ```bash
 git clone https://github.com/Takzin1/NaFT.git
@@ -63,32 +98,32 @@ python3 -m http.server 8000
 | ファイル | 役割 | 誰におすすめか |
 | --- | --- | --- |
 | [`index.html`](index.html) | `naft-app.html`へ転送する入口。URLの`#`以降も引き継ぐ | 通常の訪問者 |
-| [`naft-app.html`](naft-app.html) | ６段階の研究ワークフロー、Reviewer Demo、GX Data Atlasなどを表示 | **審査員は`#/reviewer-demo`から**／実務者 |
+| [`naft-app.html`](naft-app.html) | ６段階の研究ワークフロー、Reviewer Demo、GX Data Atlasなどを表示 | 審査員は`#/reviewer-demo`から／実務者 |
 | [`gikuten.html`](gikuten.html) | 技育展向けの日本語デモ入口 | 日本語で操作したい審査員 |
 | [`gikuten-pitch.html`](gikuten-pitch.html) | 技育展2026向けの説明スライド | 非技術系審査員・プレゼン |
 
-**審査用の最短ルート**：まず[Reviewer Demo](https://takzin1.github.io/NaFT/naft-app.html#/reviewer-demo)で100件の合成変更実験を動かし、次に代表Claimの「なぜ影響したか」を確認してください。
+審査用の最短ルート：まず[Reviewer Demo](https://takzin1.github.io/NaFT/naft-app.html#/reviewer-demo)で100件の合成変更実験を動かし、次に代表Claimの「なぜ影響したか」を確認してください。
 
 ## 全国47都道府県の土壌GIS証拠レジストリ（P76）
 
-全国47県・60,863ポリゴンの**原本由来・非座標集計**を[GX Data Atlas](naft-app.html#/gx-data)に統合。県別のZIP SHA-256、行政属性の要照合、未報告の品質項目を一覧できる研究用ダッシュボードです。全国スナップショットを静的JSとして同梱し、画面表示時に外部APIや原本ZIPを取得しません。公式配布元との原本同一性・個別データ再配布許諾は未検証で、農地面積や認証済みクレジット量を示しません。詳細：[P76全国レジストリの監査](docs/p76-national-soil-evidence-registry-ja.md)。
+全国47県・60,863ポリゴンの原本由来・非座標集計を[GX Data Atlas](naft-app.html#/gx-data)に統合。県別のZIP SHA-256、行政属性の要照合、未報告の品質項目を一覧できる研究用ダッシュボードです。全国スナップショットを静的JSとして同梱し、画面表示時に外部APIや原本ZIPを取得しません。公式配布元との原本同一性・個別データ再配布許諾は未検証で、農地面積や認証済みクレジット量を示しません。詳細：[P76全国レジストリの監査](docs/p76-national-soil-evidence-registry-ja.md)。
 
 ## P77｜年度別筆ポリゴンと恒久圃場ID（ローカル研究用）
 
-農水省の筆ポリゴンは毎年UUIDを再付与するため、P77では**NaFT独自の恒久`field_id`と年度別`polygon_uuid`を分離**。前年UUIDの一致、圃場の分割・統合は自動承認せず、証拠ハッシュと人間の判断を記録する。GeoJSON/GeoJSONSeq・GDAL経由のFlatGeobufをローカルで取り込み、個別地物座標や実圃場情報は公開しない。2026年版の実原本インポートと現場実証は未完了。詳細：[P77フィールドID設計・実行手順](docs/p77-field-identity-ja.md)。
+農水省の筆ポリゴンは毎年UUIDを再付与するため、P77ではNaFT独自の恒久`field_id`と年度別`polygon_uuid`を分離。前年UUIDの一致、圃場の分割・統合は自動承認せず、証拠ハッシュと人間の判断を記録する。GeoJSON/GeoJSONSeq・GDAL経由のFlatGeobufをローカルで取り込み、個別地物座標や実圃場情報は公開しない。2026年版の実原本インポートと現場実証は未完了。詳細：[P77フィールドID設計・実行手順](docs/p77-field-identity-ja.md)。
 
 ## 品質・再現性
 
 | 検査 | リポジトリで確認できる範囲 |
 | --- | --- |
-| 中核の回帰検査 | 既存182、Compiler354、合成変更実験10、Impact Proof619の**計1,165アサーション**（[記録](docs/test-report.md)） |
-| 追加層（Evidence Intelligence）の検査 | 依存グラフ・係数の版管理・差分再計算・根拠付きレポート・API・取引しない来歴アンカー・保存/役割/監査への統合を追加で**3,259アサーション**とPython独立オラクルで検査。同じ614件で見逃し0件・安全側の追加再検証0件、差分結果は全再構築と一致。合成データでの工学的検査であり、画面への統合とAIによる説明生成は未実装（[設計](docs/evidence-intelligence-design-ja.md)／[実測](docs/evidence-intelligence-measurements-ja.md)） |
-| 変更の見逃し検査 | 614件の決定論的な反例ケース。**試験範囲内**の見逃し0件、安全側の追加再検証107件（[分析](docs/impact-soundness.md)） |
+| 中核の回帰検査 | 既存182、Compiler354、合成変更実験10、Impact Proof619の計1,165アサーション（[記録](docs/test-report.md)） |
+| 追加層（Evidence Intelligence）の検査（開発ブランチ） | 依存グラフ・係数の版管理・差分再計算・根拠付きレポート・API・取引しない来歴アンカー・保存/役割/監査への統合と、NaFT Market 向けの書き出しを、追加で3,313アサーション（うち書き出し54）とPython独立オラクルで検査。同じ614件で見逃し0件・安全側の追加再検証0件、差分結果は全再構築と一致。合成データでの工学的検査であり、画面への統合とAIによる説明生成は未実装（[設計](docs/evidence-intelligence-design-ja.md)／[実測](docs/evidence-intelligence-measurements-ja.md)） |
+| 変更の見逃し検査 | 614件の決定論的な反例ケース。試験範囲内の見逃し0件、安全側の追加再検証107件（[分析](docs/impact-soundness.md)） |
 | 画面の検査 | GitHub Actions上のheadless ChromeでReviewer Demo、６つの画面、ファイル同一性検査、役割ごとの操作と出力、日本語デモを確認 |
 | 再現性と改変検出 | 正規化JSON、SHA-256、原本のローカル照合、独立再計算、生成レポートとGitの差分確認 |
 | 実運用との区別 | 上記は工学上の検査であり、現場の排出削減量、審査機関の受入れ、運用時の精度を証明するものではない |
 
-`npm test` / `bash tests/run.sh`はコア・静的・セキュリティ検査を実行します。**実ブラウザ検査は別コマンド**で、CIからも実行します。合成テストと実観測データの品質評価を混同しません。
+開発ブランチの `bash tests/run.sh` は、上の2行の合計4,478アサーションと Python オラクルの3テストを実行し、すべて通過します。`npm test` / `bash tests/run.sh`はコア・静的・セキュリティ検査を実行します。実ブラウザ検査は別コマンドで、CIからも実行します。合成テストと実観測データの品質評価を混同しません。
 
 詳細：[全テスト内容](docs/test-report.md) ／ [反例検査の境界](docs/impact-soundness.md) ／ [セキュリティ](docs/security-checklist.md) ／ [追加層の既知の制約](docs/known-limitations.md)
 
@@ -114,13 +149,15 @@ flowchart TD
 
 ## ドキュメント索引
 
-**[▶ docs/README.md — 利用者別・機能別の索引](docs/README.md)**
+[docs/README.md：利用者別・機能別の索引](docs/README.md)
 
 方法論の根拠、研究データの出典と原本照合、検証コード、既知の限界、貢献方法はここから探せます。旧READMEの詳細な研究開発ログは[保存版](docs/readme-research-log-2026-11-03.md)に移しました。
 
 ## 関連リポジトリ
 
-[**NaFT-IEEE_Climate_Hackathon_Edition**](https://github.com/Takzin1/NaFT-IEEE_Climate_Hackathon_Edition)は、IEEE ClimateChain向けの英語デモ・研究派生版です。公開Sepoliaのハッシュ継承記録を参照する機能などを含みますが、**ブロックチェーンの記録は環境測定の正しさや認証を証明しません**。本リポジトリは日本語のMRV研究基盤・出典監査・GXデータ表示を含む本体で、IEEE版の機能をすべて同一実装として扱いません。
+[NaFT Market](https://github.com/Takzin1/Natural-Fungible-Token-Market)は、NaFT Core の出力を根拠に合成資産の売買と模擬決済を検証する研究用サンドボックスです（上の「NaFT Market との役割分担」）。
+
+[NaFT-IEEE_Climate_Hackathon_Edition](https://github.com/Takzin1/NaFT-IEEE_Climate_Hackathon_Edition)は、IEEE ClimateChain向けの英語デモ・研究派生版です。公開Sepoliaのハッシュ継承記録を参照する機能などを含みますが、ブロックチェーンの記録は環境測定の正しさや認証を証明しません。本リポジトリは日本語のMRV研究基盤・出典監査・GXデータ表示を含む本体で、IEEE版の機能をすべて同一実装として扱いません。
 
 詳細：[日本語版への移植範囲](docs/ieee-japanese-port-2026-10-25.md) ／ [未移植機能の整理](docs/ieee-ja-next-stage-roadmap-2026-11-02.md)
 
@@ -130,10 +167,12 @@ flowchart TD
 - **開発・管理**：[Takzin1](https://github.com/Takzin1)。[技育展向け資料](gikuten-pitch.html)には弓田隆仁（福島大学大学院）の表記があります。
 - **ご注意**：MITは本リポジトリのソフトウェア・付随ドキュメントの条項です。JAXA、官公庁、研究者等の第三者原データとその派生物の利用条件は別途確認してください。研究用の試作であり、公式なクレジット認証製品ではありません。
 
+`.claude/skills/yomiyasu/` は [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu)（MIT）の写しで、ライセンス文書を同じフォルダに置いています（[出所](.claude/skills/README.md)）。
+
 ## English summary
 
-- NaFT helps climate-project operators identify which evidence-backed claims need review after rules or inputs change.
-- It pins evidence and rule versions, traces dependencies, and produces reproducible research JSON.
-- Missing evidence and unsupported institutional rules block automated approval.
+- NaFT Core is a version-aware MRV evidence compiler. It helps climate-project operators identify which evidence-backed claims need review after rules or inputs change, and why.
+- It pins evidence and rule versions, traces dependencies, binds human decisions to the evidence and evaluation they were made on, and produces reproducible research JSON.
+- Missing evidence and unsupported institutional rules block automated approval. NaFT Core does not certify reductions, issue credits, trade or settle anything.
 - The 100-claim demo and 614 adversarial cases use synthetic scenarios, not certified farm reductions.
-- This is an MIT-licensed research prototype; see the browser demo, tests, and documentation above.
+- This is an MIT-licensed research prototype; see the browser demo, tests, and documentation above. [NaFT Market](https://github.com/Takzin1/Natural-Fungible-Token-Market), a separate research sandbox, uses NaFT Core exports to test trading and simulated settlement of synthetic assets (P81 branch, PR #3, not merged).
