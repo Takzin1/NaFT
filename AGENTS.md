@@ -38,3 +38,11 @@ Methodology identity, implemented rule version, calculation version and adapter 
 Run `bash tests/run.sh` before and after changes. Cover positive and negative boundaries; do not retain removed-feature tests to preserve counts. Update README, relevant docs and the actual test count. Check the exact pushed SHA's CI. Record browser validation limits honestly.
 
 See [architecture](docs/architecture.md), [human boundaries](docs/human-in-the-loop.md), [limitations](docs/known-limitations.md) and [backlog](.github/ISSUES_BACKLOG.md).
+
+## Japanese writing
+
+記事、ドキュメント、PR の説明文、コミットメッセージなどの日本語の文章を書いたり直したりするときは、常に yomiyasu スキルで推敲してください。コードを直したあとの作業の報告には使わなくてかまいません。
+
+- The skill is vendored unchanged in `.claude/skills/yomiyasu/` (yomiyasu 3.4.1, commit `3979c750`, MIT); provenance and review notes are in `.claude/skills/README.md`.
+- Apply it to the Japanese README, `docs/`, UI wording and PR descriptions. Do not rewrite code identifiers, API names, schema keys, quoted sources, generated reports, frozen references or the recorded results of past experiments; for historical records, fix wording only and describe the current state separately.
+- Readability never justifies removing safety, legal or research limits, `DISCLAIMER`, `CONFIG REQUIRED` or the AG-005 / AG-004 status statements.
